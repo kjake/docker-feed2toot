@@ -1,11 +1,13 @@
 # syntax=docker/dockerfile:1
 
-FROM cgr.dev/chainguard/wolfi-base:latest
+# Base image pinned by digest for reproducibility and supply chain security
+FROM cgr.dev/chainguard/wolfi-base@sha256:b703df354bf5476e0acc2480d13de2fd91515d2fb817820ccadc7bc5585917d0
 
 # set version label
 ARG BUILD_DATE
 ARG VERSION
-ARG FEED2TOOT_VERSION
+# Pin feed2toot-oauth version for supply chain security
+ARG FEED2TOOT_VERSION=1.0.2
 LABEL build_version="docker-feed2toot version:- ${VERSION} Build-date:- ${BUILD_DATE}"
 LABEL maintainer="community"
 
@@ -25,7 +27,7 @@ RUN \
   echo "**** install feed2toot-oauth ****" && \
   python3 -m venv /lsiopy && \
   /lsiopy/bin/pip install --no-cache-dir \
-    "feed2toot-oauth${FEED2TOOT_VERSION:+==${FEED2TOOT_VERSION}}" && \
+    "feed2toot-oauth==${FEED2TOOT_VERSION}" && \
   echo "**** remove pip from the runtime venv ****" && \
   /lsiopy/bin/pip uninstall -y pip && \
   echo "**** cleanup ****" && \
